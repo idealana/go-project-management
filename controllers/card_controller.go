@@ -1,6 +1,10 @@
 package controllers
 
 import(
+	"io"
+	"os"
+	"path/filepath"
+	"strings"
 	"time"
 	
 	"github.com/idealana/go-project-management/models"
@@ -8,15 +12,18 @@ import(
 	"github.com/idealana/go-project-management/utils"
 
 	"github.com/gofiber/fiber/v2"
+	"github.com/golang-jwt/jwt/v5"
 	"github.com/google/uuid"
 )
 
 type CardController struct {
 	service services.CardService
+	attachmentService services.AttachmentService
+	uploadDir string
 }
 
-func NewCardController(s services.CardService) *CardController {
-	return &CardController{service: s}
+func NewCardController(s services.CardService, a services.AttachmentService, uploadDir string) *CardController {
+	return &CardController{service: s, attachmentService: a, uploadDir}
 }
 
 func (c *CardController) CreateCard(ctx *fiber.Ctx) error {
@@ -113,4 +120,134 @@ func (c *CardController) GetCardDetail(ctx *fiber.Ctx) error {
 	}
 
 	return utils.Success(ctx, "Card successfully retrived", card)
+}
+
+func (c *CardController) UploadAttachment(ctx *fiber.Ctx) error {
+	cardPublicID := ctx.Params("id")
+	if cardPublicID == "" {
+		return utils.BadRequest(ctx, "card id is required", "Required Field")
+	}
+
+	u := ctx.Locals("user")
+	if u == nil {
+		return utils.Unauthorized(ctx, "Unauthorized")
+	}
+
+	token, ok := u.(*jwt.Token)
+	if !ok {
+		return utils.Unauthorized(ctx, "Unauthorized")
+	}
+
+	claims, ok := token.Claims.(jwt.MapClaims)
+	if !ok {
+		return utils.Unauthorized(ctx, "Unauthorized")
+	}
+
+	userPublicID, _ := claims["pub_id"].(string)
+	if userPublicID == "" {
+		// fallback
+		if userID, ok := claims["user_id"].(string); ok && user_id != "" {
+			userPublicID = userID
+		} else {
+			return utils.Unauthorized(ctx, "user id claim not found")
+		}
+	}
+
+	fileHeader, err := ctx.FormFile("file")
+	if err != nil {
+		return utils.BadRequest(ctx, "file is required", "Required Field")
+	}
+
+	const maxSize = 20 << 20
+	if fileHeader.Size > maxSize {
+		return utils.BadRequest(ctx, "file too large (max 20MB)", "Maximum Upload Size")
+	}
+
+	ext := strings.ToLower(filepath.Ext(fileHeader.Filename))
+	allowed := map[string]bool{".png": true, ".jpg": true, ".jpeg": true, ".gif": true, ".pdf": true, ".docx": true, ".xlsx": true}
+	if !allowed[ext] {
+		return utils.BadRequest("ctx", "file type not allowed", "Invalid File Type")
+	}
+
+	if err := os.MkdirAll(c.uploadDir, os.ModePerm); err != nil {
+		return utils.InternalServerError(ctx, "cannot create upload dir", "Error")
+	}
+
+	dstFilename := uuid.New().String() + ext
+	dstPath := filepath.Join(c.uploadDir, dstFilename)
+
+	src, err := fileHeader.Open()
+	if err != nil {
+		return utils.InternalServerError(ctx, "cannot open uploaded file", "Error")
+	}
+
+	defer src.Close()
+
+	dst, err := os.Create(dstPath)
+	if err != nil {
+		return utils.InternalServerError(ctx, "cannot create destination file", "Error")
+	}
+
+	defer dst.Close()
+
+	if _, err := io.Copy(dst, src); err != nil {
+		return utils.InternalServerError(ctx, "cannot save file", "Error")
+	}
+
+	attachment, err := c.attachmentService.Create(cardPublicID, userPublicID, dstPath)
+	if err != nil {
+		_ = os.Remove(dstPath)
+		return utils.InternalServerError(ctx, err.Error(), "Error")
+	}
+
+	return utils.Created(ctx, "Attachment successfully uploaded", attachment)
+}
+
+func (c *CardController) GetAttachments(ctx *fiber.Ctx) error {
+	cardPublicID := ctx.Params("id")
+	attachments, err := c.attachmentService.GetByCardID(cardPublicID)
+	if err != nil {
+		return utils.InternalServerError(ctx, err.Error(), "Error")
+	}
+	return utils.Success(ctx, "Attachment successfully retrived", attachments)
+}
+
+func (c *CardController) DeleteAttachment(ctx *fiber.Ctx) error {
+	pubIDStr := ctx.Params("attachment_id")
+	pubID, err := uuid.Parse(pubIDStr)
+	if err != nil {
+		return utils.BadRequest("ctx", "Invalid attachment public_id", "Error")
+	}
+
+	att, err := c.attachmentService.GetByPublicID(pubID)
+	if err != nil {
+		return utils.InternalServerError(ctx, err.Error(), "Error")
+	}
+
+	if att == nil {
+		return utils.NotFound(ctx, "attachment not found")
+	}
+
+	u := ctx.Locals("user")
+	token, _ := u.(*jwt.Token)
+	claims := token.Claims.(jwt.MapClaims)
+
+	userIDFloat, ok := claims["user_id"].(float64)
+	if !ok {
+		return utils.Forbidden(ctx, "Invalid user claims")
+	}
+
+	userID := int64(userIDFloat)
+
+	if att.UserID != userID {
+		return utils.Forbidden(ctx, "You don't have permission to delete this attachment")
+	}
+
+	if err := c.attachmentService.DeleteByPublicID(pubID); err != nil {
+		return utils.InternalServerError(ctx, err.Error(), "Error")
+	}
+
+	_ = os.Remove(att.File)
+
+	return utils.Success(ctx, "Attachment successfully deleted", nil)
 }
