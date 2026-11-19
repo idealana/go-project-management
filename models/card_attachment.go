@@ -4,6 +4,7 @@ import (
 	"time"
 
 	"github.com/google/uuid"
+	"gorm.io/gorm"
 )
 
 type CardAttachment struct {
@@ -15,4 +16,16 @@ type CardAttachment struct {
 	CreatedAt time.Time `json:"created_at" db:"created_at"`
 
 	FileURL string `json:"file_url" gorm:"-"`
+}
+
+func (a *CardAttachment) BeforeCreate(tx gorm.DB) (err error) {
+	if a.PublicID == uuid.Nil {
+		a.PublicID = uuid.New()
+	}
+
+	if a.CreatedAt.IsZero() {
+		a.CreatedAt = time.Now()
+	}
+
+	return nil
 }
