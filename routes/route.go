@@ -17,6 +17,7 @@ func Setup(app *fiber.App,
 	bc *controllers.BoardController,
 	lc *controllers.ListController,
 	cc *controllers.CardController,
+	cmc *controllers.CommentController,
 ) {
 	err := godotenv.Load()
 	if err != nil {
@@ -64,4 +65,8 @@ func Setup(app *fiber.App,
 	cardGroup.Post(":id/attachments", cc.UploadAttachments)
 	cardGroup.Delete(":card_id/attachments/:attachment_id", cc.DeleteAttachment)
 
+	commentGroup := api.Group("/comments")
+	commentGroup.Post("/", cmc.CreateComment)
+	commentGroup.Put("/:id", cmc.UpdateComment)
+	commentGroup.Delete("/:id", cmc.DeleteComment)
 }
