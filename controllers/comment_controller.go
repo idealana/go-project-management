@@ -37,7 +37,7 @@ func (c *CommentController) CreateComment(ctx *fiber.Ctx) error {
 	return utils.Created(ctx, "Comment successfully created", comment)
 }
 
-func (c *CommentController) GetCardComment(ctx *fiber.Ctx) error {
+func (c *CommentController) GetCardComments(ctx *fiber.Ctx) error {
 	cardID := ctx.Params("card_id")
 	if _, err := uuid.Parse(cardID); err != nil {
 		return utils.BadRequest(ctx, "Invalid card id", err.Error())
