@@ -61,11 +61,16 @@ func main() {
 		cardService,
 	)
 
+	commentRepo := repositories.NewCommentRepository()
+	commentService := services.NewCommentService(commentRepo, cardRepo, userRepo)
+	commentController := controllers.NewCommentController(commentService)
+
 	routes.Setup(app,
 		userController,
 		boardController,
 		listController,
 		cardController,
+		commentController,
 	)
 
 	port := config.AppConfig.AppPort
