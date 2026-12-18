@@ -69,4 +69,7 @@ func Setup(app *fiber.App,
 	commentGroup.Post("/", cmc.CreateComment)
 	commentGroup.Put("/:id", cmc.UpdateComment)
 	commentGroup.Delete("/:id", cmc.DeleteComment)
+
+	// nested under cards
+	cardGroup.Get("/:card_id/comments", cmc.GetCardComments)
 }
