@@ -171,3 +171,22 @@ func (c *UserController) GetUsers(ctx *fiber.Ctx) error {
 
 	return utils.Success(ctx, "Success", userResponse)
 }
+
+func (c *UserController) CreateUser(ctx *fiber.Ctx) error {
+	user := new(models.User)
+	if err := ctx.BodyParser(user); err != nil {
+		return utils.BadRequest(ctx, "Failed to Parsing Data", err.Error())
+	}
+
+	if err := c.service.Register(user); err != nil {
+		return utils.BadRequest(ctx, "Failed to create user", err.Error())
+	}
+
+	var userResponse models.UserResponse
+	err = copier.Copy(&userResponse, &user)
+	if err != nil {
+		return utils.InternalServerError(ctx, "Failed to copy data", err.Error())
+	}
+
+	return utils.Success(ctx, "User successfully created", userResponse)
+}
