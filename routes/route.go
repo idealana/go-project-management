@@ -31,7 +31,7 @@ func Setup(app *fiber.App,
 		SigningKey: []byte(config.AppConfig.JWTSecret),
 		ContextKey: "user",
 		ErrorHandler: func (ctx *fiber.Ctx, err error) error {
-			return utils.Unauthorized(ctx, "Unathorized", err.Error())
+			return utils.Unauthorized(ctx, "Unauthorized", err.Error())
 		},
 	}))
 
