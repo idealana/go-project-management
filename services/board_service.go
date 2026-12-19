@@ -10,6 +10,7 @@ import (
 )
 
 type BoardService interface {
+	GetAll() ([]models.Board, error)
 	Create(board *models.Board) error
 	Update(board *models.Board) error
 	GetByPublicID(publicID string) (*models.Board, error)
@@ -34,6 +35,10 @@ func NewBoardService(
 		userRepo,
 		boardMemberRepo,
 	}
+}
+
+func (s *boardService) GetAll() ([]models.Board, error) {
+	return s.boardRepo.FindAll()
 }
 
 func (s *boardService) Create(board *models.Board) error {
