@@ -17,6 +17,7 @@ type BoardService interface {
 	AddMembers(boardPublicID string, userPublicIDs []string) error
 	RemoveMembers(boardPublicID string, userPublicIDs []string) error
 	GetAllByUserPagination(userID, filter, sort string, limit, offset int) ([]models.Board, int64, error)
+	GetAllPaginate(filter, sort string, limit, offset int) ([]models.Board, int64, error)
 }
 
 type boardService struct {
@@ -137,4 +138,8 @@ func (s *boardService) RemoveMembers(boardPublicID string, userPublicIDs []strin
 
 func (s *boardService) GetAllByUserPagination(userID, filter, sort string, limit, offset int) ([]models.Board, int64, error) {
 	return s.boardRepo.FindAllByUserPagination(userID, filter, sort, limit, offset)
+}
+
+func (s *boardService) GetAllPaginate(filter, sort string, limit, offset int) ([]models.Board, int64, error) {
+	return s.boardRepo.FindAllPaginate(filter, sort, limit, offset)
 }
