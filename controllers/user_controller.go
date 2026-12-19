@@ -156,3 +156,18 @@ func (c *UserController) DeleteUser(ctx *fiber.Ctx) error {
 
 	return utils.Success(ctx, "Delete Successful", id)
 }
+
+func (c *UserController) GetUsers(ctx *fiber.Ctx) error {
+	users, err := c.service.GetAll()
+	if err != nil {
+		return utils.InternalServerError(ctx, "Failed to retrive data", err.Error())
+	}
+
+	var userResponse []models.UserResponse
+	err = copier.Copy(&userResponse, &users)
+	if err != nil {
+		return utils.InternalServerError(ctx, "Failed to copy data", err.Error())
+	}
+
+	return utils.Success(ctx, "Success", userResponse)
+}
