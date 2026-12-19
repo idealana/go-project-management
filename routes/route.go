@@ -39,6 +39,7 @@ func Setup(app *fiber.App,
 	userGroup.Get("/", uc.GetUsers)
 	userGroup.Get("/page", uc.GetUserPagination)
 	userGroup.Get("/:id", uc.GetUser)
+	userGroup.Post("/", uc.CreateUser)
 	userGroup.Put("/:id", uc.UpdateUser)
 	userGroup.Delete("/:id", uc.DeleteUser)
 
