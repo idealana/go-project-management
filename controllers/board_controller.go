@@ -145,3 +145,12 @@ func (c *BoardController) GetMyBoardPagination(ctx *fiber.Ctx) error {
 	}
 	return utils.SuccessPagination(ctx, "Success", boards, meta)
 }
+
+func (c *BoardController) GetBoards(ctx *fiber.Ctx) error {
+	boards, err := c.service.GetAll()
+	if err != nil {
+		return utils.InternalServerError(ctx, "Failed to retrive data", err.Error())
+	}
+
+	return utils.Success(ctx, "Data successfully retrived", boards)
+}
