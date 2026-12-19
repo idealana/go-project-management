@@ -36,6 +36,7 @@ func Setup(app *fiber.App,
 	}))
 
 	userGroup := api.Group("/users")
+	userGroup.Get("/", uc.GetUsers)
 	userGroup.Get("/page", uc.GetUserPagination)
 	userGroup.Get("/:id", uc.GetUser)
 	userGroup.Put("/:id", uc.UpdateUser)
