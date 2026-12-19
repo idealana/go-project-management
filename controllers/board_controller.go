@@ -154,3 +154,32 @@ func (c *BoardController) GetBoards(ctx *fiber.Ctx) error {
 
 	return utils.Success(ctx, "Data successfully retrived", boards)
 }
+
+func (c *BoardController) GetBoardsPaginate(ctx *fiber.Ctx) error {
+	page, _ := strconv.Atoi(ctx.Query("page", "1"))
+	limit, _ := strconv.Atoi(ctx.Query("limit", "10"))
+	offset := (page - 1) * limit
+
+	filter := ctx.Query("filter", "")
+	sort := ctx.Query("sort", "")
+
+	boards, total, err := c.service.GetAllPaginate(filter, sort, limit, offset)
+	if err != nil {
+		return utils.InternalServerError(ctx, "Failed to retrive data", err.Error())
+	}
+
+	meta := utils.PaginationMeta{
+		Page: page,
+		Limit: limit,
+		Total: int(total),
+		TotalPage: int(math.Ceil(float64(total) / float64(limit))),
+		Filter: filter,
+		Sort: sort,
+	}
+
+	if total == 0 {
+		return utils.NotFoundPagination(ctx, "Data not found", boards, meta)
+	}
+
+	return utils.SuccessPagination(ctx, "Data successfully retrived", boards, meta)
+}
