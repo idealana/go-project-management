@@ -5,6 +5,7 @@ import (
 
 	"github.com/idealana/go-project-management/config"
 	"github.com/idealana/go-project-management/controllers"
+	"github.com/idealana/go-project-management/middleware"
 	"github.com/idealana/go-project-management/utils"
 
 	"github.com/gofiber/fiber/v2"
@@ -36,12 +37,12 @@ func Setup(app *fiber.App,
 	}))
 
 	userGroup := api.Group("/users")
-	userGroup.Get("/", uc.GetUsers)
-	userGroup.Get("/page", uc.GetUserPagination)
+	userGroup.Get("/", middleware.RoleMiddleware("admin"), uc.GetUsers)
+	userGroup.Get("/page", middleware.RoleMiddleware("admin"), uc.GetUserPagination)
 	userGroup.Get("/:id", uc.GetUser)
-	userGroup.Post("/", uc.CreateUser)
-	userGroup.Put("/:id", uc.UpdateUser)
-	userGroup.Delete("/:id", uc.DeleteUser)
+	userGroup.Post("/", middleware.RoleMiddleware("admin"), uc.CreateUser)
+	userGroup.Put("/:id", middleware.RoleMiddlewareWithException("admin"), uc.UpdateUser)
+	userGroup.Delete("/:id", middleware.RoleMiddleware("admin"), uc.DeleteUser)
 
 	boardGroup := api.Group("/boards")
 	boardGroup.Get("/me", bc.GetMyBoardPagination)
