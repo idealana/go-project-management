@@ -13,6 +13,7 @@ import (
 type UserService interface {
 	Register(user *models.User) error
 	Login(email, password string) (*models.User, error)
+	GetAll() ([]models.User, error)
 	GetByID(id uint) (*models.User, error)
 	GetByPublicID(publicID string) (*models.User, error)
 	GetAllPagination(filter, sort string, limit, offset int) ([]models.User, int64, error)
@@ -57,6 +58,10 @@ func (s *userService) Login(email, password string) (*models.User, error) {
 	}
 
 	return user, nil
+}
+
+func (s *userService) GetAll() ([]models.User, error) {
+	return s.repo.FindAll()
 }
 
 func (s *userService) GetByID(id uint) (*models.User, error) {
