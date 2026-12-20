@@ -183,3 +183,17 @@ func (c *BoardController) GetBoardsPaginate(ctx *fiber.Ctx) error {
 
 	return utils.SuccessPagination(ctx, "Data successfully retrived", boards, meta)
 }
+
+func (c *BoardController) GetBoard(ctx *fiber.Ctx) error {
+	publicID := ctx.Params("id")
+	if _, err := uuid.Parse(publicID); err != nil {
+		return utils.BadRequest(ctx, "Invalid ID", err.Error())
+	}
+
+	board, err := c.service.GetByPublicID(publicID)
+	if err != nil {
+		return utils.NotFound(ctx, "Board not found")
+	}
+
+	return utils.Success(ctx, "Data successfully retrived", board)
+}
