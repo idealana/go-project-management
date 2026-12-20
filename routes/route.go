@@ -48,6 +48,7 @@ func Setup(app *fiber.App,
 	boardGroup.Get("/", bc.GetBoardsPaginate)
 	boardGroup.Get("/all", bc.GetBoards)
 	boardGroup.Get("/me", bc.GetMyBoardPagination)
+	boardGroup.Get("/:id", bc.GetBoard)
 	boardGroup.Get("/:board_id/lists", lc.GetListOnBoard)
 	boardGroup.Post("/", bc.CreateBoard)
 	boardGroup.Post("/:id/members", bc.AddBoardMembers)
