@@ -54,6 +54,7 @@ func Setup(app *fiber.App,
 	boardGroup.Post("/:id/members", bc.AddBoardMembers)
 	boardGroup.Put("/:id", bc.UpdateBoard)
 	boardGroup.Put("/:board_id/positions", lc.UpdateListPosition)
+	boardGroup.Delete("/:id", bc.DeleteBoard)
 	boardGroup.Delete("/:id/members", bc.RemoveBoardMembers)
 
 	listGroup := api.Group("/lists")
