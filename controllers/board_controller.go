@@ -215,3 +215,20 @@ func (c *BoardController) DeleteBoard(ctx *fiber.Ctx) error {
 
 	return utils.Success(ctx, "Board successfully deleted", publicID)
 }
+
+func (c *BoardController) GetBoardMembers(ctx *fiber.Ctx) error {
+	publicID := ctx.Params("id")
+	if _, err := uuid.Parse(publicID); err != nil {
+		return utils.BadRequest(ctx, "Invalid ID", err.Error())
+	}
+
+	members, err := c.service.GetMembers(publicID)
+	if err != nil {
+		return utils.NotFound(ctx, "Members not found")
+	}
+
+	var userResponse []models.UserResponse
+	_ = copier.Copy(&userResponse, &members)
+
+	return utils.Success(ctx, "Members successfully retrived", userResponse)
+}
