@@ -11,6 +11,7 @@ import (
 type BoardRepository interface {
   Create(board *models.Board) error
   Update(board *models.Board) error
+  Delete(id uint) error
   FindAll() ([]models.Board, error)
   FindByPublicID(publicID string) (*models.Board, error)
   AddMember(boardID uint, userIDs []uint) error
@@ -40,6 +41,10 @@ func (r *boardRepository) Update(board *models.Board) error {
       "due_date": board.DueDate,
     }).
     Error
+}
+
+func (r *boardRepository) Delete(id uint) error {
+  return config.DB.Delete(&models.Board{}, id).Error
 }
 
 func (r *boardRepository) FindAll() ([]models.Board, error) {
