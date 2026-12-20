@@ -13,6 +13,7 @@ type BoardService interface {
 	GetAll() ([]models.Board, error)
 	Create(board *models.Board) error
 	Update(board *models.Board) error
+	Delete(id uint) error
 	GetByPublicID(publicID string) (*models.Board, error)
 	AddMembers(boardPublicID string, userPublicIDs []string) error
 	RemoveMembers(boardPublicID string, userPublicIDs []string) error
@@ -56,6 +57,10 @@ func (s *boardService) Create(board *models.Board) error {
 
 func (s *boardService) Update(board *models.Board) error {
 	return s.boardRepo.Update(board)
+}
+
+func (s *boardService) Delete(id uint) error {
+	return s.boardRepo.Delete(id)
 }
 
 func (s *boardService) GetByPublicID(publicID string) (*models.Board, error) {
