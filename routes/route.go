@@ -45,8 +45,8 @@ func Setup(app *fiber.App,
 	userGroup.Delete("/:id", middleware.RoleMiddleware("admin"), uc.DeleteUser)
 
 	boardGroup := api.Group("/boards")
-	boardGroup.Get("/", bc.GetBoardsPaginate)
-	boardGroup.Get("/all", bc.GetBoards)
+	boardGroup.Get("/", middleware.RoleMiddleware("admin"), bc.GetBoardsPaginate)
+	boardGroup.Get("/all", middleware.RoleMiddleware("admin"), bc.GetBoards)
 	boardGroup.Get("/me", bc.GetMyBoardPagination)
 	boardGroup.Get("/:id", bc.GetBoard)
 	boardGroup.Get("/:id/members", bc.GetBoardMembers)
