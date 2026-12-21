@@ -69,6 +69,7 @@ func Setup(app *fiber.App,
 	cardGroup.Post("/:id/labels", cc.AddCardLabel)
 	cardGroup.Put("/:id", cc.UpdateCard)
 	cardGroup.Delete("/:id", cc.DeleteCard)
+	cardGroup.Delete("/:id/labels", cc.RemoveCardLabel)
 
 	cardGroup.Get(":id/attachments", cc.GetAttachments)
 	cardGroup.Post(":id/attachments", cc.UploadAttachments)
