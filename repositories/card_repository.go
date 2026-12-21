@@ -8,6 +8,7 @@ import (
 	"github.com/idealana/go-project-management/models"
 
 	"gorm.io/gorm"
+	"gorm.io/gorm/clause"
 )
 
 type CardRepository interface {
@@ -21,6 +22,7 @@ type CardRepository interface {
 	UpdatePosition(listID string, position []string) error
 	AddLabel(cardID uint, labelID uint) error
 	RemoveLabel(cardID uint, labelID uint) error
+	AddAssignees(cardID uint, userIDs []uint) error
 }
 
 type cardRepository struct {
@@ -123,5 +125,21 @@ func (r *cardRepository) RemoveLabel(cardID uint, labelID uint) error {
 	return config.DB.
 		Where("card_internal_id = ? AND label_internal_id = ?", cardID, labelID).
 		Delete(&models.CardLabel{}).
+		Error
+}
+
+func (r *cardRepository) AddAssignees(cardID uint, userIDs []uint) error {
+	var assignees []models.CardAssignee
+	for _, userID := range userIDs {
+		assignees = append(assignees, models.CardAssignee{
+			CardID: int64(cardID),
+			UserID: int64(userID),
+		})
+	}
+
+	// ignore when does exists (duplicate)
+	return config.DB.
+		Clauses(clause.OnConflict{DoNothing: true}).
+		CreateInBatches(&assignees, 100).
 		Error
 }
