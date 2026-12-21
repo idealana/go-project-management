@@ -51,10 +51,13 @@ func main() {
 		listService,
 	)
 
+	labelRepo := repositories.NewLabelRepository()
+
 	cardRepo := repositories.NewCardRepository()
 	cardService := services.NewCardService(
 		cardRepo,
 		listRepo,
+		labelRepo,
 		userRepo,
 	)
 	cardController := controllers.NewCardController(
