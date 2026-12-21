@@ -251,3 +251,21 @@ func (c *CardController) DeleteAttachment(ctx *fiber.Ctx) error {
 
 	return utils.Success(ctx, "Attachment successfully deleted", nil)
 }
+
+func (c *CardController) AddCardLabel(ctx *fiber.Ctx) error {
+	cardID := ctx.Params("id")
+
+	var body struct {
+		LabelID string `json:"label_id"`
+	}
+
+	if err := ctx.BodyParser(&body); err != nil {
+		return utils.BadRequest(ctx, "Invalid Request Body", err.Error())
+	}
+
+	if err := c.service.AddLabel(cardID, body.LabelID); err != nil {
+		return utils.BadRequest(ctx, "Failed to add label", err.Error())
+	}
+
+	return utils.Success(ctx, "Label successfully added", nil)
+}
