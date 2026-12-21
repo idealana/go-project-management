@@ -23,6 +23,7 @@ type CardRepository interface {
 	AddLabel(cardID uint, labelID uint) error
 	RemoveLabel(cardID uint, labelID uint) error
 	AddAssignees(cardID uint, userIDs []uint) error
+	RemoveAssignee(cardID uint, userID uint) error
 }
 
 type cardRepository struct {
@@ -141,5 +142,12 @@ func (r *cardRepository) AddAssignees(cardID uint, userIDs []uint) error {
 	return config.DB.
 		Clauses(clause.OnConflict{DoNothing: true}).
 		CreateInBatches(&assignees, 100).
+		Error
+}
+
+func (r *cardRepository) RemoveAssignee(cardID uint, userID uint) error {
+	return config.DB.
+		Where("card_internal_id = ? AND user_internal_id = ?", cardID, userID).
+		Delete(&models.CardAssignee{}).
 		Error
 }
