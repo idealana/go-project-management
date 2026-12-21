@@ -269,3 +269,21 @@ func (c *CardController) AddCardLabel(ctx *fiber.Ctx) error {
 
 	return utils.Success(ctx, "Label successfully added", nil)
 }
+
+func (c *CardController) RemoveCardLabel(ctx *fiber.Ctx) error {
+	cardID := ctx.Params("id")
+
+	var body struct {
+		LabelID string `json:"label_id"`
+	}
+
+	if err := ctx.BodyParser(&body); err != nil {
+		return utils.BadRequest(ctx, "Invalid Request Body", err.Error())
+	}
+
+	if err := c.service.RemoveLabel(cardID, body.LabelID); err != nil {
+		return utils.BadRequest(ctx, "Failed to remove label", err.Error())
+	}
+
+	return utils.Success(ctx, "Label successfully removed", nil)
+}
