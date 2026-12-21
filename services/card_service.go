@@ -24,6 +24,7 @@ type CardService interface {
 	GetByPublicID(publicID string) (*models.Card, error)
 	AddLabel(cardPublicID, labelPublicID string) error
 	RemoveLabel(cardPublicID, labelPublicID string) error
+	AddAssignees(cardPublicID string, userPublicIDs []string) error
 }
 
 type cardService struct {
@@ -268,6 +269,24 @@ func (s *cardService) RemoveLabel(cardPublicID, labelPublicID string) error {
 	}
 
 	return s.cardRepo.RemoveLabel(uint(card.InternalID), uint(label.InternalID))
+}
+
+func (s *cardService) AddAssignees(cardPublicID string, userPublicIDs []string) error {
+	card, err := s.cardRepo.FindByPublicID(cardPublicID)
+	if err != nil {
+		return errors.New("card not found")
+	}
+
+	var userIDs []uint
+	for _, userPublicID := range userPublicIDs {
+		user, err := s.userRepo.FindByPublicID(userPublicID)
+		if err != nil {
+			return fmt.Errorf("user %s not found", userPublicID)
+		}
+		userIDs = append(userIDs, uint(user.InternalID))
+	}
+
+	return s.cardRepo.AddAssignees(uint(card.InternalID), userIDs)
 }
 
 func sortCardByPosition(cards []models.Card, order []uuid.UUID) []models.Card {
