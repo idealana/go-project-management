@@ -287,3 +287,21 @@ func (c *CardController) RemoveCardLabel(ctx *fiber.Ctx) error {
 
 	return utils.Success(ctx, "Label successfully removed", nil)
 }
+
+func (c *CardController) AddCardAssignee(ctx *fiber.Ctx) error {
+	cardID := ctx.Params("id")
+
+	var body struct {
+		UserID []string `json:"user_id"`
+	}
+
+	if err := ctx.BodyParser(&body); err != nil {
+		return utils.BadRequest(ctx, "Invalid Request Body", err.Error())
+	}
+
+	if err := c.service.AddAssignees(cardID, body.UserID); err != nil {
+		return utils.BadRequest(ctx, "Failed to add assignee", err.Error())
+	}
+
+	return utils.Success(ctx, "Assignee successfully added", nil)
+}
