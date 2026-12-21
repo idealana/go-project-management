@@ -19,6 +19,7 @@ type CardRepository interface {
 	FindByListID(listID string) ([]models.Card, error)
 	FindCardPositionByListID(id int64) (*models.CardPosition, error)
 	UpdatePosition(listID string, position []string) error
+	AddLabel(cardID uint, labelID uint) error
 }
 
 type cardRepository struct {
@@ -107,4 +108,12 @@ func (r *cardRepository) UpdatePosition(listID string, position []string) error 
 		Where("list_internal_id = (SELECT internal_id FROM lists WHERE public_id = ?)", listID).
 		Update("card_order", position).
 		Error
+}
+
+func (r *cardRepository) AddLabel(cardID uint, labelID uint) error {
+	cardLabel := models.CardLabel{
+		CardID: int64(cardID),
+		LabelID: int64(labelID),
+	}
+	return config.DB.Create(&cardLabel).Error
 }
