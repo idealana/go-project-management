@@ -22,22 +22,26 @@ type CardService interface {
 	GetByListID(listPublicID string) ([]models.Card, error)
 	GetByID(id uint) (*models.Card, error)
 	GetByPublicID(publicID string) (*models.Card, error)
+	AddLabel(cardPublicID, labelPublicID string) error
 }
 
 type cardService struct {
 	cardRepo repositories.CardRepository
 	listRepo repositories.ListRepository
+	labelRepo repositories.LabelRepository
 	userRepo repositories.UserRepository
 }
 
 func NewCardService(
 	cardRepo repositories.CardRepository,
 	listRepo repositories.ListRepository,
+	labelRepo repositories.LabelRepository,
 	userRepo repositories.UserRepository,
 ) CardService {
 	return &cardService{
 		cardRepo,
 		listRepo,
+		labelRepo,
 		userRepo,
 	}
 }
@@ -235,6 +239,20 @@ func (s *cardService) GetByID(id uint) (*models.Card, error) {
 
 func (s *cardService) GetByPublicID(publicID string) (*models.Card, error) {
 	return s.cardRepo.FindByPublicID(publicID)
+}
+
+func (s *cardService) AddLabel(cardPublicID, labelPublicID string) error {
+	card, err := s.cardRepo.FindByPublicID(cardPublicID)
+	if err != nil {
+		return errors.New("card not found")
+	}
+
+	label, err := s.labelRepo.FindByPublicID(labelPublicID)
+	if err != nil {
+		return errors.New("label not found")
+	}
+
+	return s.cardRepo.AddLabel(uint(card.InternalID), uint(label.InternalID))
 }
 
 func sortCardByPosition(cards []models.Card, order []uuid.UUID) []models.Card {
