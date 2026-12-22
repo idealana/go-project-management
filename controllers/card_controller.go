@@ -337,3 +337,24 @@ func (c *CardController) GetListCards(ctx *fiber.Ctx) error {
 
 	return utils.Success(ctx, "Card successfully retrived", cards)
 }
+
+func (c *CardController) UpdateCardPositions(ctx *fiber.Ctx) error {
+	listID := ctx.Params("list_id")
+	if _, err := uuid.Parse(listID); err != nil {
+		return utils.BadRequest(ctx, "Invalid List ID", err.Error())
+	}
+
+	var req struct {
+		Positions []string `json:"positions"`
+	}
+
+	if err := ctx.BodyParser(&req); err != nil {
+		return utils.BadRequest(ctx, "Invalid Request Body", err.Error())
+	}
+
+	if err := c.service.UpdatePositions(listID, req.Positions); err != nil {
+		return utils.BadRequest(ctx, "Failed to update position", err.Error())
+	}
+
+	return utils.Success(ctx, "Position successfully updated", nil)
+}
