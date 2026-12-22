@@ -64,6 +64,7 @@ func Setup(app *fiber.App,
 	listGroup.Delete("/:id", lc.DeleteList)
 
 	listGroup.Get("/:list_id/cards", cc.GetListCards)
+	listGroup.Put("/:list_id/positions", cc.UpdateCardPositions)
 
 	cardGroup := api.Group("/cards")
 	cardGroup.Get("/:id", cc.GetCardDetail)
