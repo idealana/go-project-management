@@ -63,6 +63,8 @@ func Setup(app *fiber.App,
 	listGroup.Put("/:id", lc.UpdateList)
 	listGroup.Delete("/:id", lc.DeleteList)
 
+	listGroup.Get("/:list_id/cards", cc.GetListCards)
+
 	cardGroup := api.Group("/cards")
 	cardGroup.Get("/:id", cc.GetCardDetail)
 	cardGroup.Post("/", cc.CreateCard)
