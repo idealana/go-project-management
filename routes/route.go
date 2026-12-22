@@ -77,9 +77,9 @@ func Setup(app *fiber.App,
 	cardGroup.Post("/:id/assignees", cc.AddCardAssignee)
 	cardGroup.Delete("/:id/assignees", cc.RemoveCardAssignee)
 
-	cardGroup.Get(":id/attachments", cc.GetAttachments)
-	cardGroup.Post(":id/attachments", cc.UploadAttachments)
-	cardGroup.Delete(":card_id/attachments/:attachment_id", cc.DeleteAttachment)
+	cardGroup.Get("/:id/attachments", cc.GetAttachments)
+	cardGroup.Post("/:id/attachments", cc.UploadAttachments)
+	cardGroup.Delete("/:card_id/attachments/:attachment_id", cc.DeleteAttachment)
 
 	commentGroup := api.Group("/comments")
 	commentGroup.Post("/", cmc.CreateComment)
