@@ -26,6 +26,7 @@ type CardService interface {
 	RemoveLabel(cardPublicID, labelPublicID string) error
 	AddAssignees(cardPublicID string, userPublicIDs []string) error
 	RemoveAssignee(cardPublicID, userPublicID string) error
+	UpdatePositions(listPublicID string, positions []string) error
 }
 
 type cardService struct {
@@ -302,6 +303,65 @@ func (s *cardService) RemoveAssignee(cardPublicID, userPublicID string) error {
 	}
 
 	return s.cardRepo.RemoveAssignee(uint(card.InternalID), uint(user.InternalID))
+}
+
+func (s *cardService) UpdatePositions(listPublicID string, positions []string) error {
+	list, err := s.listRepo.FindByPublicID(listPublicID)
+	if err != nil {
+		return fmt.Errorf("list not found: %w", err)
+	}
+
+	var cardOrder types.UUIDArray
+	for _, p := range positions {
+		id, err := uuid.Parse(p)
+		if err != nil {
+			return fmt.Errorf("invalid card id: %w", err)
+		}
+		cardOrder = append(cardOrder, id)
+	}
+
+	tx := config.DB.Begin()
+	defer func() {
+		if r := recover(); r != nil {
+			tx.Rollback()
+			panic(r)
+		}
+	}()
+
+	var position models.CardPosition
+	res := tx.Where("list_internal_id = ?", list.InternalID).First(&position)
+
+	if errors.Is(res.Error, gorm.ErrRecordNotFound) {
+		position = models.CardPosition{
+			PublicID: uuid.New(),
+			ListID: list.InternalID,
+			CardOrder: cardOrder,
+		}
+
+		if err := tx.Create(&position).Error; err != nil {
+			tx.Rollback()
+			return fmt.Errorf("failed to create card position: %w", err)
+		}
+	} else if res.Error != nil {
+		tx.Rollback()
+		return fmt.Errorf("failed to get card position: %w", err.Error)
+	} else {
+		err := tx.Model(&position).
+			Where("internal_id = ?", position.InternalID).
+			Update("card_order", cardOrder).
+			Error
+
+		if err != nil {
+			tx.Rollback()
+			return fmt.Errorf("failed to update card positions: %w", err)
+		}
+	}
+
+	if err := tx.Commit().Error; err != nil {
+		return fmt.Errorf("transaction commit failed: %w", err)
+	}
+
+	return nil
 }
 
 func sortCardByPosition(cards []models.Card, order []uuid.UUID) []models.Card {
