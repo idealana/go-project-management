@@ -323,3 +323,17 @@ func (c *CardController) RemoveCardAssignee(ctx *fiber.Ctx) error {
 
 	return utils.Success(ctx, "Assignee successfully removed", nil)
 }
+
+func (c *CardController) GetListCards(ctx *fiber.Ctx) error {
+	listID := ctx.Params("list_id")
+	if _, err := uuid.Parse(listID); err != nil {
+		return utils.BadRequest(ctx, "Invalid List ID", err.Error())
+	}
+
+	cards, err := c.service.GetByListID(listID)
+	if err != nil {
+		return utils.NotFound(ctx, "Card not found", err.Error())
+	}
+
+	return utils.Success(ctx, "Card successfully retrived", cards)
+}
